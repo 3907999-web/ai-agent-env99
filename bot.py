@@ -21,6 +21,8 @@ from aiogram.types import (
 )
 from aiogram.exceptions import TelegramForbiddenError
 
+from scheduler import create_scheduler
+
 # Загружаем переменные окружения из .env файла
 load_dotenv()
 
@@ -221,6 +223,11 @@ async def main():
     # Включаем роутер с нашими обработчиками
     dp.include_router(router)
 
+    # Создаем и запускаем планировщик задач
+    scheduler = create_scheduler(bot, ADMIN_ID)
+    scheduler.start()
+    logger.info("Планировщик задач запущен")
+
     logger.info("Бот запущен...")
 
     try:
@@ -229,6 +236,10 @@ async def main():
     except KeyboardInterrupt:
         logger.info("Бот остановлен пользователем")
     finally:
+        # Останавливаем планировщик
+        scheduler.shutdown()
+        logger.info("Планировщик остановлен")
+        
         # Закрываем сессию бота при завершении работы
         await bot.session_close()
         logger.info("Сессия бота закрыта")
